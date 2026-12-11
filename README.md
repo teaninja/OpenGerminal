@@ -3,11 +3,11 @@
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![bioRxiv](https://img.shields.io/badge/bioRxiv-2026.06.25.734527-b31b1b)](https://doi.org/10.64898/2026.06.25.734527)
 [![DOI (code)](https://img.shields.io/badge/DOI%20(code)-10.5281%2Fzenodo.20755400-blue)](https://doi.org/10.5281/zenodo.20755400)
-[![DOI (container)](https://img.shields.io/badge/DOI%20(container)-10.5281%2Fzenodo.20756013-blue)](https://doi.org/10.5281/zenodo.20756013)
+[![DOI (container)](https://img.shields.io/badge/DOI%20(container)-10.5281%2Fzenodo.20756012-blue)](https://doi.org/10.5281/zenodo.20756012)
 
-**A PyRosetta-free implementation of the [Germinal](https://github.com/SantiagoMille/germinal) antibody design pipeline (VHH nanobodies and scFv).**
+**A reimplementation of the [Germinal](https://github.com/SantiagoMille/germinal) antibody-design pipeline (VHH nanobodies and scFv) without use-restricted components.**
 
-OpenGerminal replaces PyRosetta — the primary commercial dependency in Germinal — with fully open-source alternatives, enabling the pipeline to be used in academic and commercial settings without software licensing barriers. Upstream Germinal had made AbLang available as a non-default alternative language model before the commit this work forked from, but IgLM remained the default and no comparative data were reported; OpenGerminal adopts AbLang1 as the sole language model for all VHH configurations, removing IgLM entirely. The fork point is commit `1e1c1a5` (24 April 2026, PR #60), which already contained that optional support.
+OpenGerminal removes three kinds of use restriction, not one. It replaces **PyRosetta**, the primary commercial dependency, with open-source alternatives. It removes **IgLM**, whose terms are a Johns Hopkins academic-use agreement that does not reach commercial users, and adopts AbLang1 as the sole language model for all VHH configurations. And it replaces every **shipped input structure**: the ones inherited from upstream are AlphaFold 3 predictions, and the AF3 Output Terms reach the structures a user designs from them, so a restriction on the inputs would have travelled to every design. Upstream Germinal had made AbLang available as a non-default alternative language model before the commit this work forked from, but IgLM remained the default and no comparative data were reported. The fork point is commit `1e1c1a5` (24 April 2026, PR #60), which already contained that optional support.
 
 > ⚠️ **Patent notice:** The Germinal methodology is subject to a provisional patent
 > application filed by Stanford University and Arc Institute
@@ -19,7 +19,7 @@ OpenGerminal replaces PyRosetta — the primary commercial dependency in Germina
 > This repository and its authors make no representations regarding the
 > patent status of the underlying design method.
 
-> 📄 **Preprint:** Han & Li (2026). *OpenGerminal: an open-source implementation of the Germinal antibody design pipeline.* bioRxiv. https://doi.org/10.64898/2026.06.25.734527
+> 📄 **Preprint:** Han, Li & Kenworthy (2026). *OpenGerminal: a reimplementation of the Germinal antibody-design pipeline without use-restricted components.* bioRxiv. https://doi.org/10.64898/2026.06.25.734527
 
 ---
 
@@ -32,21 +32,24 @@ OpenGerminal replaces PyRosetta — the primary commercial dependency in Germina
 | SASA calculation | PyRosetta | FreeSASA 2.2.1 | MIT |
 | Shape complementarity | PyRosetta | sc-rs | MIT |
 | Interface geometry | PyRosetta | Biopython 1.88 | Biopython License Agreement (BSD-like) |
-| Gradient-based design | AF-Multimer | AF-Multimer | CC BY 4.0 |
-| Initial & final cofolding filter | Chai-1 v0.6.1 (1 model) | Chai-1 v0.6.1 (1 model) | Apache 2.0 |
-| Sequence redesign | AbMPNN | AbMPNN | MIT |
+| Gradient-based design | AF-Multimer | AF-Multimer | parameters CC BY 4.0; supplied by the user at run time and not redistributed here |
+| Initial & final cofolding filter | Chai-1 v0.6.1 (1 model) | Chai-1 v0.6.1 (1 model) | Apache 2.0 (code and model weights) |
+| Sequence redesign | AbMPNN | AbMPNN | weights CC BY 4.0 (see Acknowledgments) |
+| Input structures | AlphaFold 3 predictions | experimental structures from the PDB, or Chai-1 predictions where no suitable one exists | CC0 (PDB); Apache 2.0 (Chai-1) |
 
 > **Note:** AbLang was already available in Germinal as a non-default alternative language model at this work's fork point; IgLM remained the default and no comparative benchmarking was reported. OpenGerminal adopts AbLang1 as the sole language model, removing IgLM as a selectable option, and provides the first systematic benchmarking of the two models within this architecture.
 
-> **Known approximations (inherited from [FreeBindCraft](https://github.com/cytokineking/FreeBindCraft)):** eight interface quantities depend on the Rosetta force field, have no open-source equivalent, and carry fixed values: `binder_score` (-1.0), `interface_dG` (-10.0), `interface_dG_SASA_ratio` (0.0), `interface_hbonds` (5), `interface_hbond_percentage` (60.0), `interface_delta_unsat_hbonds` (1), `interface_delta_unsat_hbonds_percentage` (0.0) and `interface_packstat` (0.65). All eight are inherited verbatim from FreeBindCraft's `functions/pr_alternative_utils.py`, values and stated rationale unchanged; none was introduced by this work. Of the eight, only `interface_hbonds` is applied as a filter threshold, a Stage 4 gate that the fixed value always passes, effectively disabling it; the other seven are recorded for reference only. `binder_score` is also used by the Stage 2 ensemble-selection logic, which is degraded as a result (all candidates appear identical, so the first is always selected rather than the energetically optimal one); practical impact is expected to be limited.
+> **Known approximations (inherited from [FreeBindCraft](https://github.com/cytokineking/FreeBindCraft)):** eight interface quantities depend on the Rosetta force field, have no open-source equivalent, and carry fixed values: `binder_score` (-1.0), `interface_dG` (-10.0), `interface_dG_SASA_ratio` (0.0), `interface_hbonds` (5), `interface_hbond_percentage` (60.0), `interface_delta_unsat_hbonds` (1), `interface_delta_unsat_hbonds_percentage` (0.0) and `interface_packstat` (0.65). All eight are inherited verbatim from FreeBindCraft's `functions/pr_alternative_utils.py`, values and stated rationale unchanged; none was introduced by this work. Of the eight, only `interface_hbonds` is applied as a filter threshold, a Stage 4 gate that the fixed value always passes, effectively disabling it; the other seven are recorded for reference only. `binder_score` is also used by the Stage 2 ensemble-selection logic, which is degraded as a result: all candidates appear identical, so the first is always selected rather than the energetically optimal one. That path was not exercised by the benchmark in the paper — `multi_relax` is false in the effective configuration written by every one of the sixteen arms across five targets, so no ensemble was ever formed to select from.
 >
 > **Two further placeholders come from Germinal rather than from FreeBindCraft**, and are present in every configuration because every configuration co-folds with Chai-1: `chain_ptm` and `chain_iptm` are set to the constant 1 in `germinal/filters/chai.py`. `chain_ptm` is written to the per-design record as a constant column; `chain_iptm` is set in the code but never written to the record. Neither is named by any filter, so no acceptance decision depends on either.
 
 ---
 
-## Pipeline Overview
+## Pipeline and Components
 
-![OpenGerminal Pipeline](assets/opengerminal_pipeline.svg)
+![The four stages of the pipeline, with every component it executes and the licence each one carries](assets/opengerminal_pipeline.svg)
+
+*The four stages, with every component the pipeline executes and the licence each one carries. Each value is read from the released container itself; where the artefact states none, it is taken from the upstream project's own licence file, and the figure marks which. This is Figure 1 of the accompanying paper, and it is generated from a machine-readable licence record rather than drawn by hand, so the figure and the paper's Table S1 cannot disagree.*
 
 ---
 
@@ -65,17 +68,25 @@ OpenGerminal replaces PyRosetta — the primary commercial dependency in Germina
 ### 1. Download the container
 
 ```bash
-# Option A: Download pre-built container (recommended)
-# Download opengerminal_v1.0.0.sif (6.1 GB) from Zenodo:
-# https://doi.org/10.5281/zenodo.20756013
+# Option A: download the pre-built container (recommended)
+# opengerminal_v1.1.1.sif, 5.9 GB. The DOI below is the concept DOI and always
+# resolves to the latest version:
+# https://doi.org/10.5281/zenodo.20756012
 
-# Option B: Build from source
+# Option B: build it yourself
+# Four Apptainer recipes are in containers/, and the same four are archived
+# beside the image at the DOI above:
+#   opengerminal_v1.1.0.def           the base image, built from scratch
+#   opengerminal_v1.1.1_derived.def   the released image, derived from the base
+#   opengerminal_v1.1.0_bench.def     a benchmark-only image that retains IgLM
+#   germinal_ref_1e1c1a5.def          the upstream reference image
+# The released image is derived from the base rather than rebuilt, so that
+# every installed package is the benchmark image's by construction. Build the
+# base first. A localimage bootstrap resolves its source against the working
+# directory, so run the derive step beside the base .sif.
 git clone https://github.com/teaninja/OpenGerminal.git
 cd OpenGerminal
-docker build -f Dockerfile.free -t opengerminal:v1.0.0 .
-docker save opengerminal:v1.0.0 | gzip > opengerminal_docker.tar.gz
-# Convert to sif on HPC:
-apptainer build --fakeroot opengerminal_v1.0.0.sif docker-archive://opengerminal_docker.tar.gz
+apptainer build --fakeroot opengerminal_v1.1.0.sif containers/opengerminal_v1.1.0.def
 ```
 
 ### 2. Download AF-Multimer parameters
@@ -109,7 +120,7 @@ mkdir -p ablang_weights
 
 ```
 /your/workdir/
-  opengerminal_v1.0.0.sif
+  opengerminal_v1.1.1.sif
   params/                    ← AF-Multimer parameters
   pdbs/
     nb.pdb                   ← VHH framework template
@@ -158,7 +169,7 @@ apptainer exec --nv \
   --bind $PWD/ablang_weights:/opt/conda/envs/germinal/lib/python3.10/site-packages/ablang2/model-weights-ablang1-heavy \
   --bind $PWD/<jobname>/<target>.yaml:/workspace/configs/target/<target>.yaml \
   --pwd /workspace \
-  opengerminal_v1.0.0.sif \
+  opengerminal_v1.1.1.sif \
   python run_germinal.py target=<target> experiment_name=<exp> structure_model=chai
 ```
 
@@ -174,10 +185,16 @@ difference in co-folding entry to follow the language model, with the two
 scoring stacks identical on that measure. The v1.0.0 figures are therefore not
 reproduced here.
 
-The current benchmark is five targets by four arms. Its numbers, the methods,
-and the thresholds they were read against are in the accompanying paper and in
-the archived run records rather than in this file, so that one set of figures
-exists in one place and no copy here can fall behind it.
+The current benchmark is five targets by four arms, 2,500 trajectories per arm,
+with the scoring stack and the language model crossed so that each can be read
+on its own. Its numbers, the methods, and the thresholds they were read against
+are in the accompanying paper and in the archived run records rather than in
+this file, so that one set of figures exists in one place and no copy here can
+fall behind it. Two findings are worth stating without their numbers: no
+difference in acceptance per seed is separable between the two scoring stacks,
+and designs from the substituted stack carry about half as many unpaired
+cysteines in their CDRs, a liability that otherwise has to be engineered out
+later.
 
 What does not depend on a benchmark:
 
@@ -185,7 +202,8 @@ What does not depend on a benchmark:
 |---|---|---|
 | PyRosetta required | yes | no |
 | IgLM required | yes | no |
-| Commercial use | a licence is required for PyRosetta and for IgLM | no component forbids it; see the licence table below |
+| Shipped input structures | AlphaFold 3 predictions, whose Output Terms reach every design made from them | experimental (CC0) or Chai-1 (Apache 2.0); no AF3-derived structure is distributed |
+| Commercial use | a licence is required for PyRosetta and for IgLM | no component forbids it. Two on the executed path are reciprocal rather than permissive, mdtraj and tqdm, and both are unmodified with their notices retained; see the licence table below |
 
 ---
 
@@ -208,6 +226,7 @@ The open-source components introduced in this work are distributed under the fol
 | Biopython 1.88 | Biopython License Agreement (BSD-like) |
 | mdtraj 1.10.3 | LGPL-2.1-or-later. Imported by `germinal/filters/pDockQ.py`. Installed as an ordinary conda package and therefore replaceable, which is what the LGPL asks for; its notice is retained and the binary is unmodified |
 | ablang2 v0.2.1 | BSD 3-clause |
+| tqdm 4.70.1 | MPL-2.0 AND MIT. Reached on the executed path. Its terms ship with the wheel and the file is unmodified, which is what a file-level reciprocal licence asks for |
 
 ### Patent disclaimer
 
@@ -233,8 +252,8 @@ If you use OpenGerminal, please cite:
 
 ```bibtex
 @article{opengerminal2026,
-  title   = {OpenGerminal: an open-source implementation of the Germinal antibody design pipeline},
-  author  = {Han, Bing and Li, Sheng},
+  title   = {OpenGerminal: a reimplementation of the Germinal antibody-design pipeline without use-restricted components},
+  author  = {Han, Bing and Li, Sheng and Kenworthy, Anne K.},
   journal = {bioRxiv},
   year    = {2026},
   doi     = {10.64898/2026.06.25.734527},
@@ -258,6 +277,7 @@ Please also cite the original Germinal paper:
 
 ## Affiliation
 
+Center for Membrane and Cell Physiology, University of Virginia  
 Department of Molecular Physiology and Biological Physics, University of Virginia School of Medicine  
 [Kenworthy Lab](https://med.virginia.edu/kenworthy-lab/)
 
