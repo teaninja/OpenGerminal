@@ -2,7 +2,7 @@
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![bioRxiv](https://img.shields.io/badge/bioRxiv-2026.06.25.734527-b31b1b)](https://doi.org/10.64898/2026.06.25.734527)
-[![DOI (code)](https://img.shields.io/badge/DOI%20(code)-10.5281%2Fzenodo.20755400-blue)](https://doi.org/10.5281/zenodo.20755400)
+[![DOI (code)](https://img.shields.io/badge/DOI%20(code)-10.5281%2Fzenodo.20755399-blue)](https://doi.org/10.5281/zenodo.20755399)
 [![DOI (container)](https://img.shields.io/badge/DOI%20(container)-10.5281%2Fzenodo.20756012-blue)](https://doi.org/10.5281/zenodo.20756012)
 
 **A reimplementation of the [Germinal](https://github.com/SantiagoMille/germinal) antibody-design pipeline (VHH nanobodies and scFv) without use-restricted components.**
