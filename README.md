@@ -13,7 +13,9 @@ OpenGerminal removes three kinds of use restriction, not one. It replaces **PyRo
 > application filed by Stanford University and Arc Institute
 > (Mille-Fragoso et al., bioRxiv 2025). A provisional patent does not confer
 > enforceable rights, but a formal patent may be granted in the future.
-> **OpenGerminal removes software licensing barriers (PyRosetta, IgLM) only.**
+> **OpenGerminal removes licence restrictions only** — the PyRosetta and IgLM
+> dependencies, and the AlphaFold 3 Output Terms that reached every design made
+> from the inherited input structures. **It does not touch the patent question.**
 > Users intending commercial applications are solely responsible for assessing
 > compliance with any patent rights that may arise from the Germinal methodology.
 > This repository and its authors make no representations regarding the
